@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `${site.name} is a software house where designers, developers and marketers work on the same project.`,
+  description: `${site.name} is a software house that builds custom websites, CMS, CRM and LMS platforms and the brands around them.`,
 };
 
 const habits = [
@@ -47,8 +47,9 @@ export default function AboutPage() {
         </div>
         <div className="mt-14 grid gap-6 text-xl leading-relaxed lg:mt-20 lg:grid-cols-2 lg:gap-16">
           <p>
-            {site.name} is a software house. We make websites and apps, and we also do the
-            work around them: the logo, the posts, the ads and the search rankings.
+            {site.name} is a software house. We build custom websites, CMS, CRM and LMS
+            platforms, and we also do the work around them: the brand, the posts, the ads and
+            the search rankings.
           </p>
           <p className="text-pine-soft">
             Keeping it together saves you from passing files between three companies. The
@@ -58,25 +59,27 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="shell pb-32 lg:pb-44">
-        <RisingHeading
-          text="Three habits we keep"
-          className="text-[clamp(2rem,3.4vw,3.25rem)] font-bold leading-tight"
-        />
-        <ul className="mt-10 space-y-5 max-lg:overflow-x-clip">
-          {habits.map((habit, i) => (
-            <li key={habit.title}>
-              <Reveal
-                x={i % 2 ? 60 : -60}
-                y={0}
-                className={`flex flex-col gap-3 rounded-panel p-8 lg:min-h-52 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:p-14 ${habit.className}`}
-              >
-                <h3 className="text-3xl font-semibold leading-tight lg:text-5xl">{habit.title}</h3>
-                <p className="max-w-md text-lg leading-relaxed">{habit.text}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
+      <section className="overflow-x-clip pb-32 lg:pb-44">
+        <div className="shell">
+          <RisingHeading
+            text="Three habits we keep"
+            className="text-[clamp(2rem,3.4vw,3.25rem)] font-bold leading-tight"
+          />
+          <ul className="mt-10 space-y-5">
+            {habits.map((habit, i) => (
+              <li key={habit.title}>
+                <Reveal
+                  x={i % 2 ? 60 : -60}
+                  y={0}
+                  className={`flex flex-col gap-3 rounded-panel p-8 lg:min-h-52 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:p-14 ${habit.className}`}
+                >
+                  <h3 className="text-3xl font-semibold leading-tight lg:text-5xl">{habit.title}</h3>
+                  <p className="max-w-md text-lg leading-relaxed">{habit.text}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <QuoteSection />

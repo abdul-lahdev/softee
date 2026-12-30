@@ -1,30 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { motion, useInView, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
-import { services } from "@/lib/services";
-import { ServiceArt } from "@/components/art";
 import { Photo } from "@/components/art/photo";
 import { PillLink } from "@/components/pill-link";
+import { QuoteForm } from "@/components/quote-form";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-const HEADLINE = "Websites, apps and marketing from one team";
+const HEADLINE = "Custom web development, CMS, CRM & AI-ready digital solutions";
 
+/** Copy comes first in the markup, so phones and crawlers read it before the form. */
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const headlineX = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "-14%"]);
-  const introX = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "30%"]);
-
   return (
-    <section ref={ref} className="overflow-x-clip pb-20 pt-10 lg:pb-28 lg:pt-14">
-      <div className="shell flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-        <motion.div style={{ x: headlineX }} className="lg:max-w-[62rem]">
-          <h1 className="rise text-[clamp(2.75rem,4.7vw,5rem)] font-bold leading-[0.98]">
+    <section id="hero" className="overflow-x-clip pb-20 pt-10 lg:pb-28 lg:pt-8">
+      <div className="shell grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-14 xl:gap-20">
+        <div className="flex flex-col lg:order-2 lg:py-3">
+          <h1 className="rise text-[clamp(2.5rem,4vw,4.25rem)] font-bold leading-none">
             {HEADLINE.split(" ").map((word, i) => (
               <span key={i}>
                 <span className="mask">
@@ -33,135 +23,58 @@ export function Hero() {
               </span>
             ))}
           </h1>
-        </motion.div>
-        <motion.div style={{ x: introX }} className="max-w-sm shrink-0 lg:max-w-xs lg:pb-2">
-          <p className="text-lg leading-relaxed text-pine-soft">
-            We design it, build it and bring people to it. You deal with the same
-            people from the first call onwards.
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-pine-soft">
+            We design, build, and scale custom websites, CMS/CRM platforms, LMS portals,
+            and brand identities tailored to grow your business.
           </p>
-          <PillLink href="/contact" className="mt-6">
-            Get a quote
-          </PillLink>
-        </motion.div>
+          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <PillLink href="#quote">Get a free quote</PillLink>
+            <a href="#case-studies" className="border-b-2 border-pine pb-0.5 font-medium">
+              Explore our work
+            </a>
+          </div>
+          <ShapeRow />
+        </div>
+
+        <div
+          id="quote"
+          className="scroll-mt-28 self-start rounded-panel bg-lilac p-3 lg:order-1 lg:rounded-tl-[6rem] lg:pt-9"
+        >
+          <p className="px-6 pb-5 pt-4 font-display text-3xl font-semibold leading-tight tracking-tight sm:px-8 lg:pl-14 lg:pt-0">
+            Tell us about your project
+          </p>
+          <QuoteForm compact />
+        </div>
       </div>
-      <ShapeBand />
     </section>
   );
 }
 
-/** Five soft shapes. One opens to show its service while the rest wait as pills. */
-function ShapeBand() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const inView = useInView(ref, { amount: 0.4 });
+/** Photo shapes that trade widths as the page scrolls. */
+function ShapeRow() {
   const reduced = useReducedMotion();
-  const playing = !paused && !hovered && inView && !reduced;
-
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setTimeout(() => setActive((i) => (i + 1) % services.length), 5200);
-    return () => clearTimeout(timer);
-  }, [playing, active]);
+  const { scrollY } = useScroll();
+  const shrink = useTransform(scrollY, [0, 600], [4.2, reduced ? 4.2 : 1.3]);
+  const grow = useTransform(scrollY, [0, 600], [1.3, reduced ? 1.3 : 4.2]);
 
   return (
-    <div ref={ref} className="shell mt-10 lg:mt-14">
-      <ul
-        className="flex h-[41rem] flex-col gap-3 lg:h-[clamp(24rem,54vh,36rem)] lg:flex-row lg:gap-4"
-        onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-      >
-        {services.map((service, i) => (
-          <Shape
-            key={service.slug}
-            service={service}
-            open={i === active}
-            onOpen={() => {
-              setActive(i);
-              setPaused(true);
-            }}
-          />
-        ))}
-      </ul>
-      {!reduced && (
-        <button
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          className="mt-4 inline-flex items-center gap-2 rounded-full py-2 pr-3 text-sm font-medium text-pine-soft hover:text-pine"
-        >
-          {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
-          {paused ? "Play slideshow" : "Pause slideshow"}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function Shape({
-  service,
-  open,
-  onOpen,
-}: {
-  service: (typeof services)[number];
-  open: boolean;
-  onOpen: () => void;
-}) {
-  const { slug, name, icon: Icon, tone, photo } = service;
-
-  return (
-    <motion.li
-      className={`relative min-h-14 min-w-0 basis-0 overflow-hidden lg:min-w-24 ${tone}`}
-      initial={false}
-      animate={{ flexGrow: open ? 9 : 1, borderRadius: open ? 40 : 72 }}
-      transition={{ duration: 0.9, ease }}
-    >
-      <motion.div
-        className="absolute inset-0"
-        initial={false}
-        animate={{ opacity: open ? 0 : 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <Photo src={photo} eager sizes="(min-width: 1024px) 40vw, 100vw" />
+    <div aria-hidden className="mt-10 flex h-40 gap-3 lg:h-auto lg:min-h-36 lg:flex-1 lg:gap-4">
+      <motion.div style={{ flexGrow: shrink }} className="relative min-w-0 basis-0 overflow-hidden rounded-full bg-mist">
+        <Photo src="/images/studio.jpg" eager sizes="(min-width: 1024px) 34vw, 70vw" />
       </motion.div>
-
-      {open ? (
-        <motion.div
-          className="absolute inset-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-        >
-          <div className="absolute inset-x-0 bottom-16 top-0 lg:bottom-12">
-            <ServiceArt slug={slug} />
-          </div>
-          <Link
-            href={`/services/${slug}`}
-            className="group absolute bottom-3 left-3 flex items-center gap-4 rounded-full bg-white py-1.5 pl-5 pr-1.5 font-medium lg:bottom-5 lg:left-5"
-          >
-            {name}
-            <span className="grid size-10 place-items-center rounded-full bg-pine text-white">
-              <ArrowUpRight
-                aria-hidden
-                className="size-5 transition-transform duration-300 group-hover:rotate-45"
-              />
-            </span>
-          </Link>
-        </motion.div>
-      ) : (
-        <button
-          type="button"
-          onClick={onOpen}
-          className="absolute inset-0 rounded-[inherit] focus-visible:-outline-offset-4"
-        >
-          <span className="absolute bottom-1/2 left-1.5 flex translate-y-1/2 items-center gap-3 rounded-full bg-white p-1 pr-5 font-medium lg:bottom-5 lg:left-1/2 lg:-translate-x-1/2 lg:translate-y-0 lg:p-0">
-            <span className="grid size-9 place-items-center rounded-full lg:size-14">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <span className="whitespace-nowrap lg:sr-only">{name}</span>
-          </span>
-        </button>
-      )}
-    </motion.li>
+      <motion.div
+        className="w-14 shrink-0 rounded-full bg-marigold lg:w-20"
+        initial={{ y: 40 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      />
+      <motion.div
+        style={{ flexGrow: grow }}
+        className="relative min-w-0 basis-0 overflow-hidden rounded-t-[10rem] rounded-b-[2rem] bg-mist"
+      >
+        <Photo src="/images/coffee-hands.jpg" eager sizes="(min-width: 1024px) 34vw, 70vw" />
+      </motion.div>
+      <div className="aspect-square h-20 shrink-0 self-end rounded-full bg-sky max-sm:hidden lg:h-24" />
+    </div>
   );
 }

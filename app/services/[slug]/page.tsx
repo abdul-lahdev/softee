@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { ServiceArt } from "@/components/art";
 import { Photo } from "@/components/art/photo";
+import { JsonLd } from "@/components/json-ld";
 import { PillLink } from "@/components/pill-link";
 import { QuoteSection } from "@/components/quote-section";
 import { Reveal, RisingHeading } from "@/components/reveal";
 import { getService, services } from "@/lib/services";
+import { site } from "@/lib/site";
 
 // Pages are prerendered, so keep the current page until the next one is ready
 // instead of flashing an empty placeholder.
@@ -33,6 +35,14 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@type": "Service",
+          name: service.name,
+          description: service.intro,
+          provider: { "@type": "Organization", name: site.name },
+        }}
+      />
       <section className="shell grid items-center gap-10 pb-20 pt-10 lg:grid-cols-2 lg:gap-16 lg:pb-28 lg:pt-14">
         <div>
           <h1 className="text-[clamp(2.5rem,4.8vw,4.75rem)] font-bold leading-none">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
+import { BackToTop } from "@/components/back-to-top";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { MotionProvider } from "@/components/motion-provider";
@@ -12,10 +13,12 @@ const sans = Funnel_Sans({ variable: "--font-funnel-sans", subsets: ["latin"] })
 export const metadata: Metadata = {
   metadataBase: site.url ? new URL(site.url) : undefined,
   title: {
-    default: `${site.name} | Websites, apps and digital marketing`,
+    default: `${site.name} | Custom websites, CMS, CRM and LMS`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
+  // Keeps dummy content out of search results. See lib/site.ts.
+  robots: site.placeholder ? { index: false, follow: false } : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div id="content">
             <main>{children}</main>
             <Footer />
+            <BackToTop />
           </div>
         </MotionProvider>
       </body>

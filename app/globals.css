@@ -72,7 +72,7 @@ p {
 @utility art-stage {
   position: absolute;
   inset: 0;
-  font-size: 2.4cqmin;
+  font-size: calc(2.4cqmin * var(--art-scale, 1));
   line-height: 1.3;
 }
 
@@ -99,5 +99,28 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .rise .mask > span {
     animation: none;
+  }
+}
+
+/* FAQ answers slide open where the browser can animate them. */
+.faq {
+  interpolate-size: allow-keywords;
+}
+
+.faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.45s var(--ease-soft),
+    content-visibility 0.45s allow-discrete;
+}
+
+.faq[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content {
+    transition: none;
   }
 }
